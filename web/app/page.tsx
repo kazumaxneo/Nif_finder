@@ -296,15 +296,16 @@ type ActiveTab = "run" | "compare" | "figure2" | "taxonomy" | "manual" | "about"
 
 const navigationTabs: Array<{
   id: ActiveTab;
+  hash: string;
   label: string;
   icon: typeof HomeIcon;
 }> = [
-  { id: "run", label: "Run", icon: HomeIcon },
-  { id: "compare", label: "nif-cluster comparison", icon: GitCompareArrows },
-  { id: "figure2", label: "Cyanobacterial figures", icon: FileText },
-  { id: "taxonomy", label: "Cyanobacterial taxonomy", icon: TableProperties },
-  { id: "manual", label: "Manual", icon: BookOpen },
-  { id: "about", label: "About", icon: Info },
+  { id: "run", hash: "#run", label: "Run", icon: HomeIcon },
+  { id: "compare", hash: "#nif-cluster-comparison", label: "nif-cluster comparison", icon: GitCompareArrows },
+  { id: "figure2", hash: "#cyanobacterial-figures", label: "Cyanobacterial figures", icon: FileText },
+  { id: "taxonomy", hash: "#cyanobacterial-taxonomy", label: "Cyanobacterial taxonomy", icon: TableProperties },
+  { id: "manual", hash: "#manual", label: "Manual", icon: BookOpen },
+  { id: "about", hash: "#about", label: "About", icon: Info },
 ];
 
 type TaxonomyOption = {
@@ -460,6 +461,17 @@ export default function Home() {
       return true;
     });
   }, [taxonomySearch, taxonomyFamily, taxonomyGenus, taxonomyDiazotrophy, taxonomyClass, taxonomyMorphology]);
+
+  useEffect(() => {
+    const syncTabFromUrl = () => {
+      const tab = navigationTabs.find(({ hash }) => hash === window.location.hash);
+      setActiveTab(tab?.id ?? "run");
+    };
+
+    syncTabFromUrl();
+    window.addEventListener("hashchange", syncTabFromUrl);
+    return () => window.removeEventListener("hashchange", syncTabFromUrl);
+  }, []);
 
   useEffect(() => {
     if (visitCountRequested) return;
@@ -1072,7 +1084,7 @@ export default function Home() {
       `generated-${slotIndex}-${fileName}-${content.length}`,
     );
     if (loaded) {
-      setActiveTab("compare");
+      window.location.hash = navigationTabs.find(({ id }) => id === "compare")!.hash;
     }
   }
 
@@ -1165,16 +1177,16 @@ export default function Home() {
           <span className="top-menu-name">Nif-Finder</span>
         </div>
         <nav className="top-tabs" aria-label="Nif-Finder sections">
-          {navigationTabs.map(({ id, label, icon: Icon }) => (
-            <button
+          {navigationTabs.map(({ id, hash, label, icon: Icon }) => (
+            <a
               key={id}
               className={activeTab === id ? "top-tab active" : "top-tab"}
-              type="button"
-              onClick={() => setActiveTab(id)}
+              href={hash}
+              aria-current={activeTab === id ? "page" : undefined}
             >
               <Icon aria-hidden="true" size={15} strokeWidth={2} />
               <span>{label}</span>
-            </button>
+            </a>
           ))}
         </nav>
       </header>

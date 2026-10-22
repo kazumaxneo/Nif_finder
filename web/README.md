@@ -12,6 +12,23 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Direct links to tabs
+
+Tabs use URL fragments, so links can be shared and reopened directly. Browser
+Back/Forward and reloading preserve the tab selected by the URL. Switching tabs
+keeps the current analysis inputs and results in memory.
+
+- Run: `/#run` (the URL without a fragment also opens Run)
+- nif-cluster comparison: `/#nif-cluster-comparison`
+- Cyanobacterial figures: `/#cyanobacterial-figures`
+- Cyanobacterial taxonomy: `/#cyanobacterial-taxonomy`
+- Manual: `/#manual`
+- About: `/#about`
+
+For example: https://cyanobacterial-nif-finder.vercel.app/#cyanobacterial-figures
+
+## Running the local pipeline
+
 To run the real Python/HMMER pipeline from the local web app:
 
 ```bash

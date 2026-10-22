@@ -206,6 +206,7 @@ textarea {
 }
 
 .top-tab {
+  text-decoration: none;
   align-items: center;
   background: transparent;
   border: 0;
