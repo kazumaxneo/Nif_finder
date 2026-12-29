@@ -2201,7 +2201,9 @@ export default function Home() {
               </p>
 
               <figure className="manual-figure">
-                <img src="/manual-run-annotated.jpg" alt="Annotated Nif-Finder Run page controls" />
+                <a href="/manual-overview.png" target="_blank" rel="noreferrer" aria-label="Open the full-size manual figure" title="Open full-size figure">
+                  <img src="/manual-overview.png" alt="Nif-Finder manual: numbered analysis controls 1–5, an example scatter plot, and genome overview and local context plots." />
+                </a>
               </figure>
 
               <h3>1. Paste or upload protein FASTA</h3>
@@ -2247,15 +2249,11 @@ export default function Home() {
                 corresponds to one protein: <em>nifH</em>, <em>nifD</em>, <em>nifK</em>, <em>nifE</em>,{" "}
                 <em>nifN</em>, <em>nifB</em>, <em>vnfH</em>, <em>vnfD</em>, <em>vnfK</em>, <em>vnfE</em>, <em>vnfN</em>, <em>vnfG</em>, <em>nifZ</em>, <em>nifX</em>, <em>nifP</em>, <em>nifT</em>, <em>nifV</em>, <em>nifS</em>,{" "}
                 <em>nifU</em>, <em>modB</em>, <em>modC</em>, <em>modA</em>, <em>vupA</em>, <em>vupB</em>, <em>vupC</em>, or <em>cnfR/patB</em>, with <em>vnfDG</em> shown on the VnfG panel and like labels shown on their parent panels. The x-axis shows protein length in amino acids, and the y-axis shows
-                -log10(E-value), so points higher on the plot represent stronger matches. Full-length hits of the target
-                proteins are plotted in and around the dashed circle. Circle plots represent hits from
-                complete genomes, and triangle plots represent hits from draft genomes. Partial-length points outside
-                the full-length region may indicate fragmented <em>nif</em>/<em>vnf</em> genes, especially in draft assemblies.
-                Double dashed circles show the <em>nifEN</em> operon.
+                -log10(E-value), so points higher on the plot represent stronger matches. The dashed vertical line
+                indicates the alignment length threshold for each target protein. Query hits are shown as circles (Full),
+                triangles (Fragment), stars (Full_operon), or diamonds (unclassifiable). Partial-length hits may indicate
+                fragmented <em>nif</em>/<em>vnf</em> genes, especially in draft assemblies.
               </p>
-              <figure className="manual-figure manual-figure-wide">
-                <img src="/manual-scatter-results.jpg" alt="Annotated Nif-Finder scatter plot result explanation" />
-              </figure>
 
               <h3>2. Visualization of the nif/vnf-related region</h3>
               <p>
@@ -2268,9 +2266,6 @@ export default function Home() {
                 enlarged region, with the upstream end set to +1. These plots are useful for checking probable{" "}
                 <em>nif</em>/<em>vnf</em>-cluster regions and nearby target genes for cluster comparison using clinker.
               </p>
-              <figure className="manual-figure manual-figure-wide">
-                <img src="/manual-genome-context-results.jpg" alt="Nif-Finder genome position and local context result" />
-              </figure>
             </article>
           ) : null}
 
