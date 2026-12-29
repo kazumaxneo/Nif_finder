@@ -3,11 +3,16 @@
 import { ChangeEvent, Dispatch, SetStateAction, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
+  ArrowDown,
+  ArrowUpRight,
   BookOpen,
+  ChartNoAxesCombined,
+  Dna,
   Download,
   FileText,
   FileUp,
   GitCompareArrows,
+  Github,
   HomeIcon,
   Info,
   Play,
@@ -307,6 +312,14 @@ const navigationTabs: Array<{
   { id: "manual", hash: "#manual", label: "Manual", icon: BookOpen },
   { id: "about", hash: "#about", label: "About", icon: Info },
 ];
+
+const sectionHeadings: Record<Exclude<ActiveTab, "run">, string> = {
+  compare: "Compare nif clusters",
+  figure2: "Cyanobacterial figures",
+  taxonomy: "Cyanobacterial taxonomy",
+  manual: "User manual",
+  about: "About Nif-Finder",
+};
 
 type TaxonomyOption = {
   value: string;
@@ -1173,9 +1186,9 @@ export default function Home() {
   return (
     <main className="workspace">
       <header className="top-menu">
-        <div className="top-menu-brand-row" aria-label="Nif-Finder site header">
+        <a className="top-menu-brand-row" href="#run" aria-label="Nif-Finder home">
           <span className="top-menu-name">Nif-Finder</span>
-        </div>
+        </a>
         <nav className="top-tabs" aria-label="Nif-Finder sections">
           {navigationTabs.map(({ id, hash, label, icon: Icon }) => (
             <a
@@ -1189,291 +1202,369 @@ export default function Home() {
             </a>
           ))}
         </nav>
+        <a
+          className="header-github"
+          href="https://github.com/kazumaxneo/Nif_finder"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="View source on GitHub"
+          title="GitHub repository"
+        >
+          <Github size={19} aria-hidden />
+        </a>
       </header>
 
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-copy">
-            <p>
-              Web tool for detecting and classifying nitrogen fixation (<em>nif</em>/<em>vnf</em>) genes and related targets, including{" "}
-              <em>nifH</em>, <em>nifD</em>, <em>nifK</em>, <em>nifE</em>, <em>nifN</em>, <em>nifB</em>,{" "}
-              <em>vnfH/nifH</em>, <em>vnfD</em>, <em>vnfK</em>, <em>vnfE/nifE</em>, <em>vnfN/nifN</em>, <em>vnfG</em>, <em>vnfDG</em>, <em>nifZ</em>, <em>nifX</em>, <em>nifP/cysE</em>, <em>nifT</em>, <em>nifV</em>, <em>nifS</em>,{" "}
-              <em>nifU</em>, <em>nifU_like</em>, <em>modAlike</em>, <em>modB/vupB</em>, <em>modC/vupC</em>, <em>vupA/modA</em>, <em>vupB/modB</em>, <em>vupC/modC</em>, and <em>cnfR/patB</em>, from protein or genome FASTA
-              using HMMER3 hmmscan and nearest-neighbour (1-NN) classification on homology and protein length plots.
-            </p>
-            <div className="brand-citation">
-              <p>
-                Citation
-                <br />
-                Uesaka K, Fujita Y. Accurate prediction of nitrogen fixation in cyanobacteria reveals the dynamic
-                evolution driving high retention rate with mosaic distribution. <em>bioRxiv</em>. 2026.{" "}
-                <a href="https://doi.org/10.64898/2026.01.15.699626" target="_blank" rel="noreferrer">
-                  doi:10.64898/2026.01.15.699626
-                </a>
-              </p>
-              {activeTab === "run" ? (
-                <>
-                  <p className="brand-sub-site">
-                    Sub site:{" "}
-                    <a href="https://web-theta-black-17.vercel.app" target="_blank" rel="noreferrer">
-                      https://web-theta-black-17.vercel.app
-                    </a>
-                  </p>
-                  {visitCount !== null ? (
-                    <p className="brand-visit-counter">Total visits: {visitCount.toLocaleString()}</p>
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-          </div>
-          <img className="brand-figure" src="/nif_scatter_panels_transparent.png" alt="" aria-hidden="true" />
-        </div>
-
         {activeTab === "run" ? (
           <>
-        <label className="field">
-          Protein FASTA
-          <textarea
-            value={fasta}
-            onChange={(event) => {
-              setFasta(event.target.value);
-              setExampleDataset("none");
-              setSubmittedExampleDataset("none");
-            }}
-            spellCheck={false}
-          />
-        </label>
-
-        <label className="field compact-field example-field">
-          Example dataset
-          <select value={exampleDataset} onChange={(event) => void loadExampleDataset(event.target.value)}>
-            {exampleDatasets.map((dataset) => (
-              <option key={dataset.id} value={dataset.id}>
-                {dataset.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div className="upload-row">
-          <label className="file-button" title="Load protein FASTA from a local file">
-            <FileUp size={18} aria-hidden />
-            <span>Load protein FASTA</span>
-            <input type="file" accept=".faa,.fa,.fasta,.txt" onChange={handleFile} />
-          </label>
-        </div>
-        <p className="input-note">Protein FASTA max size: 10 MB.</p>
-
-        <div className="upload-row genbank-upload">
-          <label className="file-button" title="Load an optional GenBank file for genomic context plots">
-            <FileUp size={18} aria-hidden />
-            <span>Load GenBank</span>
-            <input type="file" accept=".gb,.gbk,.gbff,.genbank,.txt" onChange={handleGenbankFile} />
-          </label>
-          {genbank ? (
-            <button
-              className="ghost-button compact-button"
-              type="button"
-              onClick={() => {
-                setGenbank("");
-                setGenbankFileName("");
-              }}
-            >
-              Clear
-            </button>
-          ) : null}
-        </div>
-        <p className="input-note">
-          Optional GenBank file for genome plotting. Max size: 30 MB.{" "}
-          {genbankFileName ? `Loaded: ${genbankFileName}` : "No GenBank loaded."}
-        </p>
-
-        <div className="settings-row">
-          <div className="settings run-settings">
-            <div className="section-title">
-              Run settings
+            <section className="brand" aria-labelledby="hero-title">
+              <div className="brand-copy">
+                <h1 id="hero-title">Nif-Finder</h1>
+                <p className="hero-subtitle">Nitrogen fixation gene detection and classification</p>
+                <p className="hero-description">
+                  Nif-Finder identifies <em>nif</em>, <em>vnf</em> and related genes in protein sequences using HMMER3 profile
+                  searches and nearest-neighbour (1-NN) classification based on E-values and alignment lengths.
+                </p>
+                <div className="hero-actions">
+                  <button
+                    type="button"
+                    className="hero-primary"
+                    onClick={() => document.getElementById("analysis-workbench")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  >
+                    Start analysis <ArrowDown size={17} aria-hidden />
+                  </button>
+                  <a className="hero-secondary" href="https://doi.org/10.1038/s41598-026-60906-y" target="_blank" rel="noreferrer">
+                    Read the paper <ArrowUpRight size={17} aria-hidden />
+                  </a>
+                </div>
+                <details className="target-details">
+                  <summary>Supported target genes</summary>
+                  <p>
+                    Includes{" "}
+                    <em>nifH</em>, <em>nifD</em>, <em>nifK</em>, <em>nifE</em>, <em>nifN</em>, <em>nifB</em>,{" "}
+                    <em>vnfH/nifH</em>, <em>vnfD</em>, <em>vnfK</em>, <em>vnfE/nifE</em>, <em>vnfN/nifN</em>, <em>vnfG</em>, <em>vnfDG</em>,{" "}
+                    <em>nifZ</em>, <em>nifX</em>, <em>nifP/cysE</em>, <em>nifT</em>, <em>nifV</em>, <em>nifS</em>, <em>nifU</em>, <em>nifU_like</em>,{" "}
+                    <em>modAlike</em>, <em>modB/vupB</em>, <em>modC/vupC</em>, <em>vupA/modA</em>, <em>vupB/modB</em>, <em>vupC/modC</em>,{" "}
+                    and <em>cnfR/patB</em>. The web interface accepts protein FASTA; the CLI also supports genome DNA FASTA.
+                  </p>
+                </details>
+              </div>
+              <figure className="hero-visual">
+                <div className="hero-visual-header">
+                  <strong>Reference classification</strong>
+                  <span>HMMER3 / 1-NN</span>
+                </div>
+                <img
+                  className="brand-figure"
+                  src="/nif_scatter_panels_transparent.png"
+                  alt="Reference scatter plots for NifH, NifD, NifK, NifE, NifN and NifB, showing E-value and sequence length."
+                />
+                <figcaption>Six core <em>nif</em> genes · −log E-value vs. alignment length</figcaption>
+              </figure>
+            </section>
+            <div className="research-strip">
+              <div className="research-citation">
+                <BookOpen size={21} aria-hidden />
+                <div>
+                  <strong>Uesaka &amp; Fujita · Scientific Reports (2026)</strong>
+                  <p>Accurate prediction of nitrogen fixation in cyanobacteria reveals the dynamic evolution driving high retention rate with mosaic distribution.</p>
+                </div>
+              </div>
+              <div className="research-links">
+                <a href="https://doi.org/10.1038/s41598-026-60906-y" target="_blank" rel="noreferrer">
+                  Article <ArrowUpRight size={14} aria-hidden />
+                </a>
+                <a href="https://doi.org/10.64898/2026.01.15.699626" target="_blank" rel="noreferrer">
+                  Preprint <ArrowUpRight size={14} aria-hidden />
+                </a>
+                <a href="https://web-theta-black-17.vercel.app" target="_blank" rel="noreferrer">
+                  Sub site <ArrowUpRight size={14} aria-hidden />
+                </a>
+              </div>
+              {visitCount !== null ? <span className="brand-visit-counter">{visitCount.toLocaleString()} visits</span> : null}
             </div>
-            <label>
-              Jobs
-              <input
-                type="number"
-                min={1}
-                max={maxJobs}
-                value={jobs}
-                onChange={(event) => setJobs(clampNumber(Number(event.target.value), 1, maxJobs))}
-              />
-            </label>
-            <label>
-              CPU
-              <input
-                type="number"
-                min={1}
-                max={maxCpu}
-                value={cpu}
-                onChange={(event) => setCpu(clampNumber(Number(event.target.value), 1, maxCpu))}
-              />
-            </label>
-            <label className="evalue-field">
-              E-value threshold
-              <input
-                type="text"
-                inputMode="decimal"
-                value={evalueThreshold}
-                onChange={(event) => setEvalueThreshold(event.target.value)}
-              />
-            </label>
-            <label className="context-padding-field">
-              Size of the nif/vnf-related region to be visualized (kb)
-              <input
-                type="number"
-                min={1}
-                max={maxContextPaddingKb}
-                value={contextPaddingKb}
-                onChange={(event) => setContextPaddingKb(clampNumber(Number(event.target.value), 1, maxContextPaddingKb))}
-              />
-            </label>
-          </div>
-
-          <div className="settings advanced-settings">
-            <div className="section-title">
-              Output
-            </div>
-            <label className="toggle-row">
-              <input type="checkbox" checked={plotOutput} onChange={(event) => setPlotOutput(event.target.checked)} />
-              Plot output
-            </label>
-            <label className="toggle-row">
-              <input
-                type="checkbox"
-                checked={includeAdditionalNif}
-                onChange={(event) => setIncludeAdditionalNif(event.target.checked)}
-              />
-              Add additional nif-related detection
-              <span className="experimental-label">(experimental)</span>
-            </label>
-            <label className="toggle-row">
-              <input
-                type="checkbox"
-                checked={includeVnfVup}
-                onChange={(event) => {
-                  setIncludeVnfVup(event.target.checked);
-                  if (!event.target.checked) {
-                    setSaveVnfRegionGbk(false);
-                  }
-                }}
-              />
-              Add vnf/vup detection
-              <span className="experimental-label">(experimental)</span>
-            </label>
-            <label className="toggle-row">
-              <input
-                type="checkbox"
-                checked={showOnlyNifHits}
-                onChange={(event) => setShowOnlyNifHits(event.target.checked)}
-              />
-              Show only target hits
-            </label>
-            <label className="toggle-row">
-              <input
-                type="checkbox"
-                checked={skipAccessoryOnlyLocalContext}
-                onChange={(event) => setSkipAccessoryOnlyLocalContext(event.target.checked)}
-              />
-              Hide maps with only nifP/mod/vup hits
-            </label>
-          </div>
-        </div>
-        {includeAdditionalNif ? (
-        <details className="experimental-options" open>
-          <summary>Additional nif-related target genes <span>(experimental)</span></summary>
-          <div className="experimental-options-body">
-            <p>
-              Core <em>nifHDKENB</em> models always run. Select additional available models to add to this analysis.
-            </p>
-            <div className="model-select-actions">
-              <button type="button" className="ghost-button compact-button" onClick={() => setSelectedAdditionalNifGenes(defaultAdditionalNifModelGenes)}>
-                All select
-              </button>
-              <button type="button" className="ghost-button compact-button" onClick={() => setSelectedAdditionalNifGenes([])}>
-                Clear
-              </button>
-            </div>
-            <div className="core-gene-list" aria-label="Core models">
-              {coreModelGenes.map((gene) => (
-                <span key={gene}>{gene}</span>
-              ))}
-            </div>
-            <div className="model-checkbox-grid">
-              {additionalNifModelGenes.map((gene) => (
-                <label key={gene.id} className="toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={selectedAdditionalNifGenes.includes(gene.id)}
-                    onChange={(event) => toggleModelGene(gene.id, event.target.checked, setSelectedAdditionalNifGenes)}
-                  />
-                  {gene.label}
-                </label>
-              ))}
-            </div>
-          </div>
-        </details>
-        ) : null}
-        {includeVnfVup ? (
-        <details className="experimental-options" open>
-          <summary>Vnf/vup target genes <span>(experimental)</span></summary>
-          <div className="experimental-options-body">
-            <p>
-              Core <em>nifHDKENB</em> models always run. Select vnf/vup models to add to this analysis.
-            </p>
-            <div className="model-select-actions">
-              <button type="button" className="ghost-button compact-button" onClick={() => setSelectedVnfVupGenes(defaultVnfVupModelGenes)}>
-                All select
-              </button>
-              <button type="button" className="ghost-button compact-button" onClick={() => setSelectedVnfVupGenes([])}>
-                Clear
-              </button>
-            </div>
-            <div className="core-gene-list" aria-label="Core models">
-              {coreModelGenes.map((gene) => (
-                <span key={gene}>{gene}</span>
-              ))}
-            </div>
-            <div className="model-checkbox-grid">
-              {vnfVupModelGenes.map((gene) => (
-                <label key={gene.id} className="toggle-row">
-                  <input
-                    type="checkbox"
-                    checked={selectedVnfVupGenes.includes(gene.id)}
-                    onChange={(event) => toggleModelGene(gene.id, event.target.checked, setSelectedVnfVupGenes)}
-                  />
-                  {gene.label}
-                </label>
-              ))}
-            </div>
-            <label className="toggle-row">
-              <input
-                type="checkbox"
-                checked={saveVnfRegionGbk}
-                onChange={(event) => setSaveVnfRegionGbk(event.target.checked)}
-              />
-              Output vnf-only GenBank region
-              <span className="experimental-label">(experimental)</span>
-            </label>
-          </div>
-        </details>
-        ) : null}
-        <p className="input-note">
-          E-value can affect sensitivity; the default is recommended.
-        </p>
-
-        <button className={loading ? "run-button running" : "run-button"} type="button" onClick={analyze} disabled={loading}>
-          <Play size={18} aria-hidden />
-          {loading ? "Running" : "Run analysis"}
-        </button>
-        {loading ? (
-          <p className="input-note running-note">Analysis is running. Results may take several minutes</p>
-        ) : null}
           </>
+        ) : (
+          <div className="section-heading subpage-heading">
+            <h1>{sectionHeadings[activeTab]}</h1>
+            <a href="#run" className="text-link">Back to analysis <ArrowUpRight size={16} aria-hidden /></a>
+          </div>
+        )}
+
+        {activeTab === "run" ? (
+          <section className="analysis-workbench" id="analysis-workbench" aria-labelledby="analysis-title">
+            <div className="section-heading">
+              <div>
+                <h2 id="analysis-title">Run an analysis</h2>
+                <p>Submit protein sequences to detect and classify nitrogen fixation genes.</p>
+              </div>
+              <a className="text-link" href="#manual">
+                <BookOpen size={16} aria-hidden /> User manual <ArrowUpRight size={15} aria-hidden />
+              </a>
+            </div>
+            <div className="workbench-grid">
+              <div className="input-panel workbench-panel">
+                <div className="panel-title">
+                  <FileUp size={20} aria-hidden />
+                  <h3>Sequence input</h3>
+                </div>
+                <label className="field compact-field example-field">
+                  Example dataset
+                  <select value={exampleDataset} onChange={(event) => void loadExampleDataset(event.target.value)}>
+                    {exampleDatasets.map((dataset) => (
+                      <option key={dataset.id} value={dataset.id}>
+                        {dataset.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  Protein FASTA
+                  <textarea
+                    value={fasta}
+                    onChange={(event) => {
+                      setFasta(event.target.value);
+                      setExampleDataset("none");
+                      setSubmittedExampleDataset("none");
+                    }}
+                    spellCheck={false}
+                    placeholder={">sequence_1\nM...\n\nPaste protein FASTA sequences here, or load a file below."}
+                  />
+                </label>
+
+                <div className="upload-row">
+                  <label className="file-button" title="Load protein FASTA from a local file">
+                    <FileUp size={18} aria-hidden />
+                    <span>Load protein FASTA</span>
+                    <input type="file" accept=".faa,.fa,.fasta,.txt" onChange={handleFile} />
+                  </label>
+                </div>
+                <p className="input-note">Protein FASTA max size: 10 MB.</p>
+
+                <div className="upload-row genbank-upload">
+                  <label className="file-button" title="Load an optional GenBank file for genomic context plots">
+                    <FileUp size={18} aria-hidden />
+                    <span>Load GenBank</span>
+                    <input type="file" accept=".gb,.gbk,.gbff,.genbank,.txt" onChange={handleGenbankFile} />
+                  </label>
+                  {genbank ? (
+                    <button
+                      className="ghost-button compact-button"
+                      type="button"
+                      onClick={() => {
+                        setGenbank("");
+                        setGenbankFileName("");
+                      }}
+                    >
+                      Clear
+                    </button>
+                  ) : null}
+                </div>
+                <p className="input-note">
+                  Optional GenBank file for genome plotting. Max size: 30 MB.{" "}
+                  {genbankFileName ? `Loaded: ${genbankFileName}` : "No GenBank loaded."}
+                </p>
+              </div>
+              <div className="configuration-panel workbench-panel">
+                <div className="panel-title">
+                  <Dna size={20} aria-hidden />
+                  <h3>Configuration</h3>
+                </div>
+                <div className="settings-row">
+                  <div className="settings run-settings">
+                    <div className="section-title">
+                      Run settings
+                    </div>
+                    <label>
+                      Jobs
+                      <input
+                        type="number"
+                        min={1}
+                        max={maxJobs}
+                        value={jobs}
+                        onChange={(event) => setJobs(clampNumber(Number(event.target.value), 1, maxJobs))}
+                      />
+                    </label>
+                    <label>
+                      CPU
+                      <input
+                        type="number"
+                        min={1}
+                        max={maxCpu}
+                        value={cpu}
+                        onChange={(event) => setCpu(clampNumber(Number(event.target.value), 1, maxCpu))}
+                      />
+                    </label>
+                    <label className="evalue-field">
+                      E-value threshold
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={evalueThreshold}
+                        onChange={(event) => setEvalueThreshold(event.target.value)}
+                      />
+                    </label>
+                    <label className="context-padding-field">
+                      Size of the nif/vnf-related region to be visualized (kb)
+                      <input
+                        type="number"
+                        min={1}
+                        max={maxContextPaddingKb}
+                        value={contextPaddingKb}
+                        onChange={(event) => setContextPaddingKb(clampNumber(Number(event.target.value), 1, maxContextPaddingKb))}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="settings advanced-settings">
+                    <div className="section-title">
+                      Output
+                    </div>
+                    <label className="toggle-row">
+                      <input type="checkbox" checked={plotOutput} onChange={(event) => setPlotOutput(event.target.checked)} />
+                      Plot output
+                    </label>
+                    <label className="toggle-row">
+                      <input
+                        type="checkbox"
+                        checked={includeAdditionalNif}
+                        onChange={(event) => setIncludeAdditionalNif(event.target.checked)}
+                      />
+                      Add additional nif-related detection
+                      <span className="experimental-label">(experimental)</span>
+                    </label>
+                    <label className="toggle-row">
+                      <input
+                        type="checkbox"
+                        checked={includeVnfVup}
+                        onChange={(event) => {
+                          setIncludeVnfVup(event.target.checked);
+                          if (!event.target.checked) {
+                            setSaveVnfRegionGbk(false);
+                          }
+                        }}
+                      />
+                      Add vnf/vup detection
+                      <span className="experimental-label">(experimental)</span>
+                    </label>
+                    <label className="toggle-row">
+                      <input
+                        type="checkbox"
+                        checked={showOnlyNifHits}
+                        onChange={(event) => setShowOnlyNifHits(event.target.checked)}
+                      />
+                      Show only target hits
+                    </label>
+                    <label className="toggle-row">
+                      <input
+                        type="checkbox"
+                        checked={skipAccessoryOnlyLocalContext}
+                        onChange={(event) => setSkipAccessoryOnlyLocalContext(event.target.checked)}
+                      />
+                      Hide maps with only nifP/mod/vup hits
+                    </label>
+                  </div>
+                </div>
+                {includeAdditionalNif ? (
+                <details className="experimental-options" open>
+                  <summary>Additional nif-related target genes <span>(experimental)</span></summary>
+                  <div className="experimental-options-body">
+                    <p>
+                      Core <em>nifHDKENB</em> models always run. Select additional available models to add to this analysis.
+                    </p>
+                    <div className="model-select-actions">
+                      <button type="button" className="ghost-button compact-button" onClick={() => setSelectedAdditionalNifGenes(defaultAdditionalNifModelGenes)}>
+                        All select
+                      </button>
+                      <button type="button" className="ghost-button compact-button" onClick={() => setSelectedAdditionalNifGenes([])}>
+                        Clear
+                      </button>
+                    </div>
+                    <div className="core-gene-list" aria-label="Core models">
+                      {coreModelGenes.map((gene) => (
+                        <span key={gene}>{gene}</span>
+                      ))}
+                    </div>
+                    <div className="model-checkbox-grid">
+                      {additionalNifModelGenes.map((gene) => (
+                        <label key={gene.id} className="toggle-row">
+                          <input
+                            type="checkbox"
+                            checked={selectedAdditionalNifGenes.includes(gene.id)}
+                            onChange={(event) => toggleModelGene(gene.id, event.target.checked, setSelectedAdditionalNifGenes)}
+                          />
+                          {gene.label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </details>
+                ) : null}
+                {includeVnfVup ? (
+                <details className="experimental-options" open>
+                  <summary>Vnf/vup target genes <span>(experimental)</span></summary>
+                  <div className="experimental-options-body">
+                    <p>
+                      Core <em>nifHDKENB</em> models always run. Select vnf/vup models to add to this analysis.
+                    </p>
+                    <div className="model-select-actions">
+                      <button type="button" className="ghost-button compact-button" onClick={() => setSelectedVnfVupGenes(defaultVnfVupModelGenes)}>
+                        All select
+                      </button>
+                      <button type="button" className="ghost-button compact-button" onClick={() => setSelectedVnfVupGenes([])}>
+                        Clear
+                      </button>
+                    </div>
+                    <div className="core-gene-list" aria-label="Core models">
+                      {coreModelGenes.map((gene) => (
+                        <span key={gene}>{gene}</span>
+                      ))}
+                    </div>
+                    <div className="model-checkbox-grid">
+                      {vnfVupModelGenes.map((gene) => (
+                        <label key={gene.id} className="toggle-row">
+                          <input
+                            type="checkbox"
+                            checked={selectedVnfVupGenes.includes(gene.id)}
+                            onChange={(event) => toggleModelGene(gene.id, event.target.checked, setSelectedVnfVupGenes)}
+                          />
+                          {gene.label}
+                        </label>
+                      ))}
+                    </div>
+                    <label className="toggle-row">
+                      <input
+                        type="checkbox"
+                        checked={saveVnfRegionGbk}
+                        onChange={(event) => setSaveVnfRegionGbk(event.target.checked)}
+                      />
+                      Output vnf-only GenBank region
+                      <span className="experimental-label">(experimental)</span>
+                    </label>
+                  </div>
+                </details>
+                ) : null}
+                <p className="input-note">
+                  E-value can affect sensitivity; the default is recommended.
+                </p>
+              </div>
+            </div>
+            <div className="workbench-actions">
+              <div className="core-targets">
+                <span>Core models</span>
+                <div className="core-gene-list">
+                  {coreModelGenes.map((gene) => <span key={gene}>{gene}</span>)}
+                </div>
+              </div>
+              <button className={loading ? "run-button running" : "run-button"} type="button" onClick={analyze} disabled={loading}>
+                <Play size={18} aria-hidden />
+                {loading ? "Running" : "Run analysis"}
+              </button>
+            </div>
+            {loading ? (
+              <p className="input-note running-note">Analysis is running. Results may take several minutes</p>
+            ) : null}
+          </section>
         ) : null}
 
         {activeTab === "compare" ? (
@@ -1581,9 +1672,10 @@ export default function Home() {
       </aside>
 
       {activeTab === "run" ? (
-      <section className="results">
+      <section className="results" id="analysis-results">
         <div className="summary-row">
-          <div className="counter">{totalTargetCopies} target copies identified</div>
+          <div><h2>Analysis results</h2><p>Detected genes, completeness and genomic context</p></div>
+          <div className="counter">{response?.records ? `${totalTargetCopies} target copies identified` : "Awaiting analysis"}</div>
         </div>
 
         {response?.error ? (
@@ -1775,7 +1867,9 @@ export default function Home() {
           </>
         ) : (
           <div className="empty-state">
-            Submit a protein FASTA file to view predicted target hits, completeness calls, and scatter plot output.
+            <span className="empty-icon"><ChartNoAxesCombined size={28} strokeWidth={1.6} aria-hidden /></span>
+            <strong>{response?.records ? "No hits returned" : loading ? "Analysis in progress" : "Your results will appear here"}</strong>
+            <p>{response?.records ? "No records were returned for this input and the selected settings." : loading ? "Results will be displayed when the analysis completes." : "Submit a protein FASTA file to view predicted target hits, completeness calls, and scatter plot output."}</p>
           </div>
         )}
 
@@ -2192,6 +2286,7 @@ export default function Home() {
                   <a href="https://doi.org/10.64898/2026.01.15.699626" target="_blank" rel="noreferrer">
                     https://doi.org/10.64898/2026.01.15.699626
                   </a>
+                  <p>Published in <em>Scientific Reports</em> (2026). <a href="https://doi.org/10.1038/s41598-026-60906-y" target="_blank" rel="noreferrer">Read the published article <ArrowUpRight size={14} aria-hidden /></a></p>
                   <a
                     className="github-icon-link"
                     href="https://github.com/kazumaxneo/Nif_finder"
