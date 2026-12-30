@@ -136,20 +136,13 @@ a, button, .file-button, input, select, textarea {
   position: relative;
   min-width: 0;
 }
-.brand h1 {
-  color: var(--ink);
-  font-size: 37px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.15;
-  margin: 0;
-}
 .brand .hero-subtitle {
   color: #334b60;
   font-size: 20px;
   font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.35;
-  margin: 9px 0 0;
+  margin: 0;
 }
 .brand .hero-description {
   color: #4c5d6b;
@@ -233,12 +226,6 @@ a, button, .file-button, input, select, textarea {
 .hero-visual-header strong {
   font-size: 13px;
   font-weight: 600;
-}
-.hero-visual-header > span {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 400;
-  white-space: nowrap;
 }
 .hero-visual .brand-figure {
   background: white;
@@ -727,9 +714,6 @@ th {
     gap: 22px;
     padding: 24px;
   }
-  .brand h1 {
-    font-size: 34px;
-  }
   .hero-visual {
     padding-left: 16px;
   }
@@ -771,9 +755,6 @@ th {
     border-radius: 5px;
     grid-template-columns: 1fr;
     padding: 21px 18px;
-  }
-  .brand h1 {
-    font-size: 32px;
   }
   .brand .hero-subtitle {
     font-size: 18px;

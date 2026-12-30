@@ -1219,8 +1219,7 @@ export default function Home() {
           <>
             <section className="brand" aria-labelledby="hero-title">
               <div className="brand-copy">
-                <h1 id="hero-title">Nif-Finder</h1>
-                <p className="hero-subtitle">Nitrogen fixation gene detection and classification</p>
+                <h1 id="hero-title" className="hero-subtitle">Nitrogen fixation gene detection and classification</h1>
                 <p className="hero-description">
                   Nif-Finder identifies <em>nif</em>, <em>vnf</em> and related genes in protein sequences using HMMER3 profile
                   searches and nearest-neighbour (1-NN) classification based on E-values and alignment lengths.
@@ -1252,7 +1251,6 @@ export default function Home() {
               <figure className="hero-visual">
                 <div className="hero-visual-header">
                   <strong>Reference classification</strong>
-                  <span>HMMER3 / 1-NN</span>
                 </div>
                 <img
                   className="brand-figure"
