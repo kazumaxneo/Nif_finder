@@ -1235,6 +1235,9 @@ export default function Home() {
                   <a className="hero-secondary" href="https://doi.org/10.1038/s41598-026-60906-y" target="_blank" rel="noreferrer">
                     Read the paper <ArrowUpRight size={17} aria-hidden />
                   </a>
+                  <a className="hero-secondary" href="https://web-theta-black-17.vercel.app" target="_blank" rel="noreferrer">
+                    Sub site <ArrowUpRight size={17} aria-hidden />
+                  </a>
                 </div>
                 <details className="target-details">
                   <summary>Supported target genes</summary>
@@ -1267,17 +1270,6 @@ export default function Home() {
                   <strong>Uesaka &amp; Fujita · Scientific Reports (2026)</strong>
                   <p>Accurate prediction of nitrogen fixation in cyanobacteria reveals the dynamic evolution driving high retention rate with mosaic distribution.</p>
                 </div>
-              </div>
-              <div className="research-links">
-                <a href="https://doi.org/10.1038/s41598-026-60906-y" target="_blank" rel="noreferrer">
-                  Article <ArrowUpRight size={14} aria-hidden />
-                </a>
-                <a href="https://doi.org/10.64898/2026.01.15.699626" target="_blank" rel="noreferrer">
-                  Preprint <ArrowUpRight size={14} aria-hidden />
-                </a>
-                <a href="https://web-theta-black-17.vercel.app" target="_blank" rel="noreferrer">
-                  Sub site <ArrowUpRight size={14} aria-hidden />
-                </a>
               </div>
               {visitCount !== null ? <span className="brand-visit-counter">{visitCount.toLocaleString()} visits</span> : null}
             </div>
